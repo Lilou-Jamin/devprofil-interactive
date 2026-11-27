@@ -1,67 +1,105 @@
-# Profil développeur Compose
+# Profil développeur interactif 
 
-## Description
-Ce projet a été fait dans le cadre du cours de développement Android avec Jetpack Compose.
-Le but était de créer une petite application qui affiche le profil d'un développeur. On y retrouve son nom, son métier, une petite description, ses compétences et sa disponibilité. J'ai aussi ajouté un bouton pour le contacter et une zone cliquable.
+## 1. Description du projet
 
-## Notions Compose utilisées
-- fonctions @Composable
-- passage de paramètres entre les composables
-- création de composants réutilisables
-- utilisation de Modifier et chaînage de plusieurs modifiers
-- gestion des espaces avec padding
-- organisation des éléments avec Column
-- utilisation de Text, Surface et Button
-- gestion des clics avec des callbacks
-- utilisation de clickable
-- accessibilité avec semantics, contentDescription et Role.Button
-- création de previews avec @Preview
+Ce projet a été réalisé dans le cadre du cours de développement Android avec Jetpack Compose. Il reprend mon application Profil développeur réalisée lors du précédent devoir, en y ajoutant des fonctionnalités interactives pour en faire un petit portfolio.
 
-## Organisation du code
+L'interface utilise toujours Material Design 3 et les données restent locales à l'application.
 
-J'ai séparé mon interface en plusieurs composables pour éviter de tout mettre dans une seule fonction et que ce soit plus simple à comprendre.
+## 2. États gérés par l'application
 
- Composable : rôle 
- EcranProfil : c'est l'écran principal il envoie les infos du profil 
- FicheProfil : regroupe les différents éléments de la fiche 
- EnteteProfil : affiche le nom et le métier du développeur 
- DescriptionProfil : affiche la description du profil 
- CompetenceProfil : permet d'afficher une compétence 
- DisponibiliteProfil : affiche la disponibilité avec une zone cliquable 
- ActionProfil : affiche le bouton pour contacter 
+Les principaux états de l'application sont regroupés dans la data class `ProfileUiState`.
 
-## Explications
-### 1. Quels composables avez-vous créés ?
+| État | Description |
+| --- | --- |
+| `searchQuery` | Texte renseigné dans la barre de recherche |
+| `showOnlyFavorites` | Indique si le filtre des favoris est activé |
+| `favoriteProjectIds` | Liste des identifiants des projets mis en favoris |
+| `projects` | Liste des projets actuellement affichés |
 
-J'ai créé 7 composables en tout. J'ai séparer les différentes parties de la fiche plutot que de tout mettre dans le même composant. Comme ça le code est plus facile à lire et on peut réutiliser certaines parties.
+Le nombre de projets affichés est directement calculé à partir de la taille de la liste `projects`. Il n'est donc pas nécessaire de créer un état supplémentaire pour le compteur.
 
-### 2. Quel composable représente l'écran principal ?
+## 3. Gestion de l'état local
 
-C'est EcranProfil qui représente l'écran principal. Il récupère les infos du développeur et les passe à FicheProfil qui s'occupe ensuite d'afficher les différents éléments
+J'ai choisi de conserver l'affichage des informations de contact directement dans le composable `ContactProfil`.
 
-### 3. Où utilisez-vous un padding externe ?
+Cet état est représenté par une variable booléenne :
 
-J'utilise un padding externe dans FicheProfil quand j'appelle DisponibiliteProfil avec Modifier.padding(8.dp).
-Ça permet de mettre un peu d'espace autour du composant pour qu'il ne soit pas "collé" aux autres 
+```kotlin
+var showContact by rememberSaveable {
+    mutableStateOf(false)
+}
+```
 
-### 4. Où utilisez-vous un padding interne ?
+Lorsque l'utilisateur clique sur le bouton "Me contacter", la valeur de cette variable est inversée, ce qui permet d'afficher ou de masquer les coordonnées.
+J'ai utilisé `rememberSaveable` plutôt que `remember` pour que cet état puisse être conservé lors d'une rotation de l'écran.
 
-Dans DisponibiliteProfil, j'ai mis un Modifier.padding(16.dp) sur le Text qui se trouve dans la Surface, ça permet que le texte ne soit pas directement collé aux bords de la surface et que ce soit plus lisible.
+## 4. State Hoisting
 
-### 5. Quel composant reçoit un callback ?
+Le composable `EcranProfil` est stateless car il ne gère pas directement l'état principal de l'application. Il reçoit les différentes valeurs dont il a besoin sous forme de paramètres ainsi que des callbacks pour transmettre les actions de l'utilisateur. Cela permet de séparer la partie affichage de la logique de gestion des états et de rendre les composables plus facilement réutilisables.
 
-Les composables ActionProfil et DisponibiliteProfil reçoivent un callback onClick: () -> Unit
-Le principe c'est que quand on clique dessus, le composant prévient le parent qu'il y a eu un clic. Par contre il ne décide pas lui même de ce qui doit se passer
+## 5. Rôle du ViewModel
 
-### 6. Quelle information d'accessibilité avez-vous ajoutée ?
+Le `ProfileViewModel` est responsable de la gestion de l'état principal de mon application.
 
-J'ai utilisé contentDescription dans DisponibiliteProfil pour donner une description de la zone cliquable, notamment pour les lecteurs d'écran. J'ai aussi ajouté Role.Button pour indiquer que cette zone fonctionne comme un bouton. Pour le bouton de contact j'ai utilisé directement Button car il possède déjà des fonctionnalités d'accessibilité de base.
+Il permet notamment de :
+- Stocker la liste complète des projets.
+- Modifier le texte de recherche.
+- Activer ou désactiver le filtre des favoris.
+- Ajouter ou retirer un projet des favoris.
+- Recalculer la liste des projets à afficher.
 
-### 7. Pourquoi vos composants peuvent-ils être considérés comme réutilisables ?
+La fonction `filterProjects()` permet de combiner la recherche avec le filtre des favoris. Le ViewModel permet aussi de conserver l'état principal de l'application lors d'une rotation de l'écran.
 
-Mes composants sont réutilisables car les informations sont passées en params au lieu d'être écrites directement dans chaque composant.Par exemple, enteteProfil peut afficher plusieurs noms et métiers différents sans avoir besoin de modifier son code. Pareil pour CompetenceProfil qui peut afficher n'importe quelle compétence. 
-J'ai aussi ajouté modifier: Modifier = Modifier dans mes composables pour pouvoir changer leur placement depuis le composant parent.
+## 6. Utilisation de StateFlow
 
-## Resultat final de l'application
-![Screen des previews](previews.png)
-![Screen de l'application](application.png)
+Dans mon ViewModel, j'utilise un `MutableStateFlow` privé pour stocker l'état de l'application.
+
+Une version publique de type `StateFlow` est ensuite exposée pour que l'interface puisse observer cet état sans pouvoir le modifier directement.
+
+Le composable `ProfileContainer` récupère cet état grâce à :
+
+```kotlin
+val uiState by profileViewModel.uiState.collectAsState()
+```
+
+Lorsqu'un utilisateur effectue une action, le ViewModel met à jour son état en utilisant les fonctions `update()` et `copy()`. Compose est alors informé du changement et recompose les parties de l'interface concernées. Par exemple, lorsqu'un utilisateur écrit dans la barre de recherche, le ViewModel filtre les projets puis publie un nouvel état. La liste des projets et le compteur sont alors automatiquement mis à jour.
+
+## 7. Organisation du code
+
+| Élément | Rôle |
+| --- | --- |
+| `MainActivity` | Point d'entrée de l'application |
+| `ProjectUi` | Data class représentant un projet |
+| `sampleProjects()` | Contient les données locales des projets |
+| `ProfileUiState` | Regroupe les différents états de l'écran |
+| `ProfileViewModel` | Gère les états et les actions de l'utilisateur |
+| `ProfileContainer` | Fait le lien entre le ViewModel et l'interface Compose |
+| `EcranProfil` | Composable stateless représentant l'écran principal |
+| `FicheProfil` | Organise les différents composants du profil dans une LazyColumn |
+| `EnteteProfil` | Affiche le nom, le rôle et l'avatar du développeur |
+| `DescriptionProfil` | Affiche la présentation du développeur |
+| `ListeCompetences` | Affiche les compétences dans une LazyRow |
+| `ProjetProfil` | Affiche un projet ainsi que son état favori |
+| `FiltresProjets` | Affiche la recherche, les filtres et le compteur |
+| `AucunProjet` | Affiche un message lorsque la liste des projets est vide |
+| `ContactProfil` | Gère l'affichage des informations de contact |
+
+Les actions de l'utilisateur remontent ensuite jusqu'au ViewModel grâce aux callbacks.
+
+## 8. Previews
+
+Plusieurs previews sont présentes dans le projet pour pouvoir visualiser différents états de l'application directement depuis Android Studio.
+
+- `PreviewProfilClair` : affichage du profil en mode clair.
+- `PreviewProfilSombre` : affichage du profil en mode sombre.
+- `EcranProfilInitialPreview` : recherche vide, tous les projets affichés et aucun favori.
+- `EcranProfilFavoritesPreview` : recherche active sur Kotlin, filtre favoris activé et plusieurs projets enregistrés en favoris.
+
+Ces previews utilisent directement le composable `EcranProfil` sans passer par le ViewModel.
+
+Cela permet de vérifier le rendu de l'interface avec différentes valeurs sans avoir besoin de lancer l'application.
+
+## 9. Résultats application finale
+![Application](previews.png)
+J'ai notamment pu comprendre la différence entre un état local à un composable et un état principal géré par un ViewModel, ainsi que l'intérêt de séparer la logique de l'application de son interface graphique.
