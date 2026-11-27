@@ -52,6 +52,11 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -377,6 +382,23 @@ fun FicheProfil(
             ListeCompetences(competences = competences)
         }
 
+        item {
+            Text(
+                text = "Mes projets",
+                style = MaterialTheme.typography.titleLarge
+            )
+        }
+
+        item {
+            FiltresProjets(
+                searchQuery = "",
+                showOnlyFavorites = false,
+                projectCount = sampleProjects().size,
+                onSearchQueryChange = {},
+                onToggleFavoriteFilter = {}
+            )
+        }
+
         items(
             items = sampleProjects(),
             key = { project -> project.id }
@@ -478,6 +500,110 @@ fun ProjetProfilFavoritePreview() {
             project = sampleProjects().first(),
             isFavorite = true,
             onFavoriteClick = {}
+        )
+    }
+}
+
+@Composable
+fun FiltresProjets(
+    searchQuery: String,
+    showOnlyFavorites: Boolean,
+    projectCount: Int,
+    onSearchQueryChange: (String) -> Unit,
+    onToggleFavoriteFilter: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = onSearchQueryChange,
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Rechercher un projet")
+            },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null
+                )
+            },
+            singleLine = true
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = !showOnlyFavorites,
+                onClick = {
+                    if (showOnlyFavorites) {
+                        onToggleFavoriteFilter()
+                    }
+                },
+                label = {
+                    Text("Tous")
+                }
+            )
+
+            FilterChip(
+                selected = showOnlyFavorites,
+                onClick = {
+                    if (!showOnlyFavorites) {
+                        onToggleFavoriteFilter()
+                    }
+                },
+                label = {
+                    Text("Favoris")
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Favorite,
+                        contentDescription = null
+                    )
+                }
+            )
+        }
+
+        Text(
+            text = "$projectCount projet(s) affiché(s)",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+fun AucunProjet(
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Aucun projet correspondant",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FiltresProjetsPreview() {
+    DevProfileTheme {
+        FiltresProjets(
+            searchQuery = "Kotlin",
+            showOnlyFavorites = true,
+            projectCount = 1,
+            onSearchQueryChange = {},
+            onToggleFavoriteFilter = {},
+            modifier = Modifier.padding(16.dp)
         )
     }
 }
