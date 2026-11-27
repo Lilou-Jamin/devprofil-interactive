@@ -73,8 +73,15 @@ class MainActivity : ComponentActivity() {
                         role = "Etudiante en master d'informatique",
                         description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
                         competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
-                        projets = listOf("AstroSpark - Interface web", "DevProfile - Application Android", "Mini Blockchain - Python"),
+                        projets = sampleProjects(),
                         disponibilite = "Disponible pour une alternance",
+                        searchQuery = "",
+                        showOnlyFavorites = false,
+                        favoriteProjectIds = emptyList(),
+                        onSearchQueryChange = {},
+                        onToggleFavoriteFilter = {},
+                        onFavoriteClick = {},
+                        onContactClick = {},
                     )
                 }
             }
@@ -88,8 +95,15 @@ fun EcranProfil(
     role: String,
     description: String,
     competences: List<String>,
-    projets: List<String>,
+    projets: List<ProjectUi>,
     disponibilite: String,
+    searchQuery: String,
+    showOnlyFavorites: Boolean,
+    favoriteProjectIds: List<Int>,
+    onSearchQueryChange: (String) -> Unit,
+    onToggleFavoriteFilter: () -> Unit,
+    onFavoriteClick: (Int) -> Unit,
+    onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     FicheProfil(
@@ -99,10 +113,14 @@ fun EcranProfil(
         competences = competences,
         projets = projets,
         disponibilite = disponibilite,
-        onContactClick = {},
+        searchQuery = searchQuery,
+        showOnlyFavorites = showOnlyFavorites,
+        favoriteProjectIds = favoriteProjectIds,
+        onSearchQueryChange = onSearchQueryChange,
+        onToggleFavoriteFilter = onToggleFavoriteFilter,
+        onFavoriteClick = onFavoriteClick,
+        onContactClick = onContactClick,
         modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 16.dp)
     )
 }
 
@@ -360,8 +378,14 @@ fun FicheProfil(
     role: String,
     description: String,
     competences: List<String>,
-    projets: List<String>,
+    projets: List<ProjectUi>,
     disponibilite: String,
+    searchQuery: String,
+    showOnlyFavorites: Boolean,
+    favoriteProjectIds: List<Int>,
+    onSearchQueryChange: (String) -> Unit,
+    onToggleFavoriteFilter: () -> Unit,
+    onFavoriteClick: (Int) -> Unit,
     onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -391,22 +415,30 @@ fun FicheProfil(
 
         item {
             FiltresProjets(
-                searchQuery = "",
-                showOnlyFavorites = false,
-                projectCount = sampleProjects().size,
-                onSearchQueryChange = {},
-                onToggleFavoriteFilter = {}
+                searchQuery = searchQuery,
+                showOnlyFavorites = showOnlyFavorites,
+                projectCount = projets.size,
+                onSearchQueryChange = onSearchQueryChange,
+                onToggleFavoriteFilter = onToggleFavoriteFilter
             )
         }
 
+        if (projets.isEmpty()) {
+            item {
+                AucunProjet()
+            }
+        }
+
         items(
-            items = sampleProjects(),
+            items = projets,
             key = { project -> project.id }
         ) { project ->
             ProjetProfil(
                 project = project,
-                isFavorite = false,
-                onFavoriteClick = {}
+                isFavorite = favoriteProjectIds.contains(project.id),
+                onFavoriteClick = {
+                    onFavoriteClick(project.id)
+                }
             )
         }
 
@@ -418,7 +450,9 @@ fun FicheProfil(
         }
 
         item {
-            DisponibiliteProfil(disponibilite = disponibilite)
+            DisponibiliteProfil(
+                disponibilite = disponibilite
+            )
         }
 
         item {
@@ -448,8 +482,15 @@ fun PreviewProfilClair() {
                 role = "Étudiante en master d'informatique",
                 description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
                 competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
-                projets = listOf("AstroSpark - Interface web", "DevProfile - Application Android", "Mini Blockchain - Python"),
-                disponibilite = "Disponible pour une alternance"
+                projets = sampleProjects(),
+                disponibilite = "Disponible pour une alternance",
+                searchQuery = "",
+                showOnlyFavorites = false,
+                favoriteProjectIds = emptyList(),
+                onSearchQueryChange = {},
+                onToggleFavoriteFilter = {},
+                onFavoriteClick = {},
+                onContactClick = {},
             )
         }
     }
@@ -473,8 +514,15 @@ fun PreviewProfilSombre() {
                 role = "Étudiante en master d'informatique",
                 description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
                 competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
-                projets = listOf("AstroSpark - Interface web", "DevProfile - Application Android", "Mini Blockchain - Python"),
-                disponibilite = "Disponible pour une alternance"
+                projets = sampleProjects(),
+                disponibilite = "Disponible pour une alternance",
+                searchQuery = "",
+                showOnlyFavorites = false,
+                favoriteProjectIds = emptyList(),
+                onSearchQueryChange = {},
+                onToggleFavoriteFilter = {},
+                onFavoriteClick = {},
+                onContactClick = {},
             )
         }
     }
