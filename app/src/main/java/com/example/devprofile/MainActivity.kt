@@ -39,28 +39,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -306,29 +293,6 @@ fun ProjetProfil(
         }
     }
 }
-@Composable
-fun ListeProjets(
-    projets: List<String>,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = "Mes projets",
-            style = MaterialTheme.typography.titleLarge
-        )
-
-        sampleProjects().forEach { projet ->
-            ProjetProfil(
-                project = projet,
-                isFavorite = false,
-                onFavoriteClick = {}
-            )
-        }
-    }
-}
 
 @Composable
 fun DisponibiliteProfil(
@@ -386,9 +350,12 @@ fun FicheProfil(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier,
+        modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(vertical = 16.dp)
+        contentPadding = PaddingValues(
+            horizontal = 16.dp,
+            vertical = 16.dp
+        )
     ) {
         item {
             EnteteProfil(nom = nom, role = role)
@@ -444,7 +411,7 @@ fun FicheProfil(
                 style = MaterialTheme.typography.titleLarge
             )
         }
-        item {
+        item(key = "contact") {
             ContactProfil(
                 disponibilite = disponibilite
             )
@@ -732,8 +699,11 @@ fun EcranProfilFavoritesPreview() {
             role = "Étudiante en master d'informatique",
             description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
             competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
-            projets = sampleProjects().filter {
-                it.id == 2
+            projets = sampleProjects().filter { project ->
+                project.id in favoriteIds &&
+                        project.technologies.any {
+                            it.contains("Kotlin", ignoreCase = true)
+                        }
             },
             disponibilite = "Disponible pour une alternance",
             searchQuery = "Kotlin",
