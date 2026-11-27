@@ -102,4 +102,3 @@ Cela permet de vérifier le rendu de l'interface avec différentes valeurs sans 
 
 ## 9. Résultats application finale
 ![Application](previews.png)
-J'ai notamment pu comprendre la différence entre un état local à un composable et un état principal géré par un ViewModel, ainsi que l'intérêt de séparer la logique de l'application de son interface graphique.
