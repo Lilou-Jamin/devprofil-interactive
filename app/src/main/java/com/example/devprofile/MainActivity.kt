@@ -57,6 +57,9 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,20 +71,13 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    EcranProfil(
+                    ProfileContainer(
                         nom = "Lilou Jamin",
-                        role = "Etudiante en master d'informatique",
+                        role = "Étudiante en master d'informatique",
                         description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
                         competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
-                        projets = sampleProjects(),
                         disponibilite = "Disponible pour une alternance",
-                        searchQuery = "",
-                        showOnlyFavorites = false,
-                        favoriteProjectIds = emptyList(),
-                        onSearchQueryChange = {},
-                        onToggleFavoriteFilter = {},
-                        onFavoriteClick = {},
-                        onContactClick = {},
+                        onContactClick = {}
                     )
                 }
             }
@@ -654,4 +650,35 @@ fun FiltresProjetsPreview() {
             modifier = Modifier.padding(16.dp)
         )
     }
+}
+
+@Composable
+fun ProfileContainer(
+    nom: String,
+    role: String,
+    description: String,
+    competences: List<String>,
+    disponibilite: String,
+    onContactClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    profileViewModel: ProfileViewModel = viewModel()
+) {
+    val uiState by profileViewModel.uiState.collectAsState()
+
+    EcranProfil(
+        nom = nom,
+        role = role,
+        description = description,
+        competences = competences,
+        projets = uiState.projects,
+        disponibilite = disponibilite,
+        searchQuery = uiState.searchQuery,
+        showOnlyFavorites = uiState.showOnlyFavorites,
+        favoriteProjectIds = uiState.favoriteProjectIds,
+        onSearchQueryChange = profileViewModel::onSearchQueryChange,
+        onToggleFavoriteFilter = profileViewModel::onToggleFavoriteFilter,
+        onFavoriteClick = profileViewModel::onFavoriteClick,
+        onContactClick = onContactClick,
+        modifier = modifier
+    )
 }
