@@ -47,6 +47,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -226,34 +231,61 @@ fun ListeCompetences(
 
 @Composable
 fun ProjetProfil(
-    projet: String,
-    numero: Int,
+    project: ProjectUi,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
     ) {
-        Row(
+        Column(
             modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = project.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+
+                IconButton(onClick = onFavoriteClick) {
+                    Icon(
+                        imageVector = if (isFavorite) {
+                            Icons.Default.Favorite
+                        } else {
+                            Icons.Default.FavoriteBorder
+                        },
+                        contentDescription = if (isFavorite) {
+                            "Retirer des favoris"
+                        } else {
+                            "Ajouter aux favoris"
+                        },
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
             Text(
-                text = numero.toString().padStart(2, '0'),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary
+                text = project.description,
+                style = MaterialTheme.typography.bodyMedium
             )
 
-            Spacer(modifier = Modifier.width(16.dp))
-
             Text(
-                text = projet,
-                style = MaterialTheme.typography.titleMedium
+                text = project.technologies.joinToString(" • "),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
 }
-
 @Composable
 fun ListeProjets(
     projets: List<String>,
@@ -268,10 +300,11 @@ fun ListeProjets(
             style = MaterialTheme.typography.titleLarge
         )
 
-        projets.forEachIndexed { index, projet ->
+        sampleProjects().forEach { projet ->
             ProjetProfil(
-                projet = projet,
-                numero = index + 1
+                project = projet,
+                isFavorite = false,
+                onFavoriteClick = {}
             )
         }
     }
@@ -344,8 +377,15 @@ fun FicheProfil(
             ListeCompetences(competences = competences)
         }
 
-        item {
-            ListeProjets(projets = projets)
+        items(
+            items = sampleProjects(),
+            key = { project -> project.id }
+        ) { project ->
+            ProjetProfil(
+                project = project,
+                isFavorite = false,
+                onFavoriteClick = {}
+            )
         }
 
         item {
@@ -415,5 +455,29 @@ fun PreviewProfilSombre() {
                 disponibilite = "Disponible pour une alternance"
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProjetProfilPreview() {
+    DevProfileTheme {
+        ProjetProfil(
+            project = sampleProjects().first(),
+            isFavorite = false,
+            onFavoriteClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun ProjetProfilFavoritePreview() {
+    DevProfileTheme {
+        ProjetProfil(
+            project = sampleProjects().first(),
+            isFavorite = true,
+            onFavoriteClick = {}
+        )
     }
 }
