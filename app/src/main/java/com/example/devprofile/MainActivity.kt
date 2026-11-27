@@ -60,6 +60,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,7 +81,6 @@ class MainActivity : ComponentActivity() {
                         description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
                         competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
                         disponibilite = "Disponible pour une alternance",
-                        onContactClick = {}
                     )
                 }
             }
@@ -99,7 +102,6 @@ fun EcranProfil(
     onSearchQueryChange: (String) -> Unit,
     onToggleFavoriteFilter: () -> Unit,
     onFavoriteClick: (Int) -> Unit,
-    onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     FicheProfil(
@@ -115,7 +117,6 @@ fun EcranProfil(
         onSearchQueryChange = onSearchQueryChange,
         onToggleFavoriteFilter = onToggleFavoriteFilter,
         onFavoriteClick = onFavoriteClick,
-        onContactClick = onContactClick,
         modifier = modifier
     )
 }
@@ -382,7 +383,6 @@ fun FicheProfil(
     onSearchQueryChange: (String) -> Unit,
     onToggleFavoriteFilter: () -> Unit,
     onFavoriteClick: (Int) -> Unit,
-    onContactClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -444,17 +444,9 @@ fun FicheProfil(
                 style = MaterialTheme.typography.titleLarge
             )
         }
-
         item {
-            DisponibiliteProfil(
+            ContactProfil(
                 disponibilite = disponibilite
-            )
-        }
-
-        item {
-            ActionProfil(
-                texte = "Me contacter",
-                onClick = onContactClick
             )
         }
     }
@@ -486,7 +478,6 @@ fun PreviewProfilClair() {
                 onSearchQueryChange = {},
                 onToggleFavoriteFilter = {},
                 onFavoriteClick = {},
-                onContactClick = {},
             )
         }
     }
@@ -518,33 +509,8 @@ fun PreviewProfilSombre() {
                 onSearchQueryChange = {},
                 onToggleFavoriteFilter = {},
                 onFavoriteClick = {},
-                onContactClick = {},
             )
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ProjetProfilPreview() {
-    DevProfileTheme {
-        ProjetProfil(
-            project = sampleProjects().first(),
-            isFavorite = false,
-            onFavoriteClick = {}
-        )
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ProjetProfilFavoritePreview() {
-    DevProfileTheme {
-        ProjetProfil(
-            project = sampleProjects().first(),
-            isFavorite = true,
-            onFavoriteClick = {}
-        )
     }
 }
 
@@ -637,21 +603,6 @@ fun AucunProjet(
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun FiltresProjetsPreview() {
-    DevProfileTheme {
-        FiltresProjets(
-            searchQuery = "Kotlin",
-            showOnlyFavorites = true,
-            projectCount = 1,
-            onSearchQueryChange = {},
-            onToggleFavoriteFilter = {},
-            modifier = Modifier.padding(16.dp)
-        )
-    }
-}
-
 @Composable
 fun ProfileContainer(
     nom: String,
@@ -659,7 +610,6 @@ fun ProfileContainer(
     description: String,
     competences: List<String>,
     disponibilite: String,
-    onContactClick: () -> Unit,
     modifier: Modifier = Modifier,
     profileViewModel: ProfileViewModel = viewModel()
 ) {
@@ -678,7 +628,65 @@ fun ProfileContainer(
         onSearchQueryChange = profileViewModel::onSearchQueryChange,
         onToggleFavoriteFilter = profileViewModel::onToggleFavoriteFilter,
         onFavoriteClick = profileViewModel::onFavoriteClick,
-        onContactClick = onContactClick,
         modifier = modifier
     )
+}
+
+@Composable
+fun ContactProfil(
+    disponibilite: String,
+    modifier: Modifier = Modifier
+) {
+    var showContact by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        DisponibiliteProfil(
+            disponibilite = disponibilite
+        )
+
+        ActionProfil(
+            texte = if (showContact) {
+                "Masquer mes coordonnées"
+            } else {
+                "Me contacter"
+            },
+            onClick = {
+                showContact = !showContact
+            }
+        )
+
+        if (showContact) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Mes coordonnées",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+
+                    Text(
+                        text = "Email : ljamin@example.com",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Text(
+                        text = "GitHub : github.com/Lilou-Jamin",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+        }
+    }
 }
