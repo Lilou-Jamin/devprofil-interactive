@@ -690,3 +690,58 @@ fun ContactProfil(
         }
     }
 }
+
+@Preview(
+    name = "Profil",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+fun EcranProfilInitialPreview() {
+    DevProfileTheme {
+        EcranProfil(
+            nom = "Lilou Jamin",
+            role = "Étudiante en master d'informatique",
+            description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
+            competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
+            projets = sampleProjects(),
+            disponibilite = "Disponible pour une alternance",
+            searchQuery = "",
+            showOnlyFavorites = false,
+            favoriteProjectIds = emptyList(),
+            onSearchQueryChange = {},
+            onToggleFavoriteFilter = {},
+            onFavoriteClick = {}
+        )
+    }
+}
+
+@Preview(
+    name = "Profil",
+    showBackground = true,
+    showSystemUi = true
+)
+@Composable
+fun EcranProfilFavoritesPreview() {
+    DevProfileTheme {
+
+        val favoriteIds = listOf(1, 2)
+
+        EcranProfil(
+            nom = "Lilou Jamin",
+            role = "Étudiante en master d'informatique",
+            description = "Passionnée par le développement web, je souhaite devenir développeuse fullstack",
+            competences = listOf("VueJS", "Node", "Python", "Kotlin", "Git / GitHub", "Docker"),
+            projets = sampleProjects().filter {
+                it.id == 2
+            },
+            disponibilite = "Disponible pour une alternance",
+            searchQuery = "Kotlin",
+            showOnlyFavorites = true,
+            favoriteProjectIds = favoriteIds,
+            onSearchQueryChange = {},
+            onToggleFavoriteFilter = {},
+            onFavoriteClick = {}
+        )
+    }
+}
